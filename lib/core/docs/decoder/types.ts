@@ -18,13 +18,7 @@ import type { ListMark, ParagraphMarks, TextMarks } from "./style-allowlist";
 
 /** Non-text structures that ride outside the plain character stream (A.8). */
 export type OpaqueStructure =
-  | "image"
-  | "table"
-  | "footnote"
-  | "equation"
-  | "drawing"
-  | "list-format"
-  | "comment-ref";
+  "image" | "table" | "footnote" | "equation" | "drawing" | "list-format" | "comment-ref";
 
 /** `is` — InsertString: splice `s` at `ibi - 1` (1-indexed insert-begin-index). */
 export interface InsertString {

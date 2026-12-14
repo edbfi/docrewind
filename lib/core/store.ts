@@ -132,9 +132,7 @@ export interface SlideReplayPublication {
 
 /** A replay artifact, discriminated by document kind (legacy/missing → doc). */
 export type ReplayPublication =
-  | DocReplayPublication
-  | SheetReplayPublication
-  | SlideReplayPublication;
+  DocReplayPublication | SheetReplayPublication | SlideReplayPublication;
 
 /** Document kind of a stored publication; legacy (no-`kind`) data defaults to "doc". */
 export function publicationKind(pub: ReplayPublication): DocumentKind {
