@@ -83,8 +83,7 @@ export interface StorageMaintenanceAck {
 
 /** Synchronous-ish acknowledgement returned by `startRetrieval`. */
 export type RetrievalAck =
-  | { readonly ok: true }
-  | { readonly ok: false; readonly error: RetrievalError };
+  { readonly ok: true } | { readonly ok: false; readonly error: RetrievalError };
 
 /** Coarse retrieval lifecycle phase for progress broadcasts. */
 export type RetrievalPhase = "discovering" | "fetching" | "decoding" | "done" | "error";

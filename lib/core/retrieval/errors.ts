@@ -134,8 +134,7 @@ export function isRetrievalError(value: unknown): value is RetrievalError {
 
 /** Success or a classified failure. */
 export type Result<T, E> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly error: E };
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };
 
 /** Wrap a success value. */
 export function ok<T>(value: T): Result<T, never> {

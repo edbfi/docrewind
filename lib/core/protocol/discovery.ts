@@ -18,9 +18,7 @@ import type { DocId, RevisionId } from "@/lib/core/domain/ids";
 
 /** Candidate discovery mechanisms (A.4). The confirmed default is metadata. */
 export type DiscoveryStrategy =
-  | "binary-search-http-400"
-  | "revision-count-metadata"
-  | "unconfirmed";
+  "binary-search-http-400" | "revision-count-metadata" | "unconfirmed";
 
 /** Default confirmed by §24 (2026-06-12): bootstrap `"revision":N` metadata. */
 export const DEFAULT_DISCOVERY_STRATEGY: DiscoveryStrategy = "revision-count-metadata";

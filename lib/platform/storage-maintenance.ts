@@ -26,8 +26,7 @@ export interface StorageMaintenanceResult {
 }
 
 export type DestructiveStorageRequest =
-  | { readonly kind: "document"; readonly docId: DocId }
-  | { readonly kind: "all" };
+  { readonly kind: "document"; readonly docId: DocId } | { readonly kind: "all" };
 
 export interface StorageMaintenanceCoordinatorOptions {
   readonly canRunScope?: (docId: DocId | null) => boolean | Promise<boolean>;
