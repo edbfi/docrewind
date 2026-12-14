@@ -31,7 +31,7 @@
   "dependencies": {
     "@webext-core/messaging": "4.0.2",
     "idb": "8.0.4",
-    "svelte": "5.60.2"
+    "svelte": "5.61.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
@@ -40,18 +40,18 @@
     "@testing-library/svelte": "5.4.2",
     "@types/bun": "1.4.5",
     "@types/chrome": "0.3.10",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@typescript/native": "npm:typescript@7.0.2",
     "@unocss/preset-wind4": "66.14.0",
     "@wxt-dev/module-svelte": "2.0.5",
     "@wxt-dev/storage": "1.4.0",
-    "addons-linter": "10.17.0",
+    "addons-linter": "10.18.0",
     "fake-indexeddb": "6.2.9",
     "jsdom": "30.0.1",
-    "svelte-check": "4.7.9",
+    "svelte-check": "4.8.0",
     "typescript": "6.0.3",
     "unocss": "66.14.0",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vitest": "5.1.2",
     "wxt": "0.21.5"
   }
