@@ -45,7 +45,8 @@ Load the unpacked build:
 Before running `bun run --bun hooks:install`, make sure [prek](https://prek.j178.dev/)
 0.5.0 or later, [uv](https://docs.astral.sh/uv/), and jq are on your PATH.
 The coverage guard and privileged workflow check use uv-managed Python 3.15.
-To install it before working offline, run `uv python install 3.15`.
+Before working offline, run `uv python install 3.15` and then
+`prek run privileged-jobs --all-files` while online to cache PyYAML.
 
 ### Extension icon
 
