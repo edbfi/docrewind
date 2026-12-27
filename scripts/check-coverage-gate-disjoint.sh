@@ -14,21 +14,13 @@
 # wrongly fail the correct config. See the bunfig.toml [test] comment for the full
 # transitive-import semantics.
 #
-# What CAN and MUST hold statically is DISJOINTNESS: a directory gated by
-# `test:coverage` must never have its WHOLE SELF suppressed by
-# `coveragePathIgnorePatterns`. If it were, the gate would load that directory's
-# files but suppress them from the per-file floor — a VACUOUS gate that reports
-# "pass" while measuring nothing. This is the one coherent silent-drift failure
-# mode; this guard catches it.
+# A whole-directory exclusion for a gated directory or any ancestor up to
+# `lib` removes those files from the per-file floor even when their tests pass.
+# For example, `**/lib/core/docs/**` hides both decoder and reconstruction.
+# This guard checks literal directory paths. Single-file exemptions such as
+# `**/lib/core/docs/decoder/thin-adapter.ts` are permitted.
 #
-# Granularity: only WHOLE-DIRECTORY suppression globs (`**/lib/<dir>/**`) count as
-# gating violations. A SINGLE-FILE exemption (`**/lib/core/docs/decoder/thin-adapter.ts`) is
-# the sanctioned iter3 escape hatch — it exempts one file inside a gated tier that
-# cannot meet the per-file floor while the rest of the tier stays measured — so it
-# is explicitly PERMITTED and never trips this guard, even though its path contains
-# a gated-dir segment.
-#
-# Exits non-zero (naming the offending dir) if a gated dir is suppressed wholesale.
+# Exits non-zero and names each affected gated directory.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -49,15 +41,8 @@ if ! gated_dirs=$(
 fi
 mapfile -t gated <<< "$gated_dirs"
 
-# Ignore-list dirs: ONLY the whole-directory suppression globs `**/lib/<dir>/**`
-# from bunfig.toml's coveragePathIgnorePatterns, normalized to the bare `lib/<dir>`
-# form. We deliberately anchor extraction on a trailing `/**` so that single-file
-# exemptions (the iter3 escape hatch — e.g. `**/lib/core/docs/decoder/thin-adapter.ts`, which
-# ends in a specific filename) are NOT treated as gating their parent dir. A
-# single-file exemption inside a gated tier is sanctioned: it exempts one file that
-# cannot meet the per-file floor while the rest of the tier stays gated, so it must
-# NOT trip the disjointness check. Only suppressing the WHOLE directory makes the
-# gate vacuous, and only that shape (`.../lib/<dir>/**`) is captured here.
+# Extract `lib` or a directory beneath it from whole-directory ignore rules.
+# Requiring a trailing `/**` keeps single-file exemptions out of the comparison.
 ignored_dirs=$(
   UV_MANAGED_PYTHON=1 uv run --isolated --no-project --python 3.15 python -I - <<'PY'
 import re, tomllib
@@ -83,7 +68,7 @@ for g in "${gated[@]}"; do
       echo "FAIL: '$g' is gated by test:coverage AND ignored by coveragePathIgnorePatterns." >&2
       echo "       A gated dir that is also ignored makes the coverage gate VACUOUS" >&2
       echo "       (its files load but are suppressed from the per-file floor)." >&2
-      echo "       Remove '**/$i/**' from bunfig.toml, or drop ./$g from test:coverage." >&2
+      echo "       Remove the ignore rule for '$i' from bunfig.toml, or drop ./$g from test:coverage." >&2
       status=1
     fi
   done
