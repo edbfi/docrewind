@@ -47,7 +47,7 @@
     "@wxt-dev/storage": "1.4.0",
     "addons-linter": "10.18.0",
     "fake-indexeddb": "6.2.9",
-    "jsdom": "30.0.1",
+    "jsdom": "31.3.0",
     "svelte-check": "4.8.2",
     "typescript": "6.0.3",
     "unocss": "66.15.0",
