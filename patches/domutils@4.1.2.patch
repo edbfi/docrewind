@@ -1,0 +1,10 @@
+diff --git a/dist/index.js b/dist/index.js
+index 6ad123e0a01223041414bdc70c94fc6e0815e1c2..933dfc2d148f07069c46448bc3de630a5c88e82c 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -1,3 +1,5 @@
++// cheerio-select 2 and css-select 5 still use domutils as their isTag adapter.
++export { isTag } from "domhandler";
+ export * from "./feeds.js";
+ export * from "./helpers.js";
+ export * from "./legacy.js";

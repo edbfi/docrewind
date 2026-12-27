@@ -40,6 +40,19 @@ Load the unpacked build:
 - **Firefox:** open `about:debugging#/runtime/this-firefox`, click **Load
   Temporary Add-on…**, and select the `manifest.json` inside `.output/firefox-mv3`.
 
+### Build dependency overrides
+
+Cheerio in Firefox's add-ons linter still requests parse5 7 and domutils 3.
+WXT also pulls in domutils 3 through LinkeDOM and htmlparser2. The Bun overrides
+select fixed releases for those ranges. The domutils patch restores the
+`isTag` export that cheerio-select 2 and css-select 5 expect.
+When upgrading domutils, update the override, the `patchedDependencies` key
+and the patch file together so Bun applies the patch to the new version.
+
+Remove each override when its dependency paths use fixed releases directly,
+and drop the patch when the selectors no longer need it. Verify with
+`bun audit --audit-level=high` and `bun run --bun smoke`.
+
 ### Local Git hooks
 
 Before running `bun run --bun hooks:install`, make sure [prek](https://prek.j178.dev/)
