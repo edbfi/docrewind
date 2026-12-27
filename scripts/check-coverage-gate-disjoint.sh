@@ -59,16 +59,13 @@ mapfile -t gated <<< "$gated_dirs"
 # NOT trip the disjointness check. Only suppressing the WHOLE directory makes the
 # gate vacuous, and only that shape (`.../lib/<dir>/**`) is captured here.
 ignored_dirs=$(
-  UV_MANAGED_PYTHON=1 uv run --no-project --python 3.15 python - <<'PY'
+  UV_MANAGED_PYTHON=1 uv run --isolated --no-project --python 3.15 python -I - <<'PY'
 import re, tomllib
 with open("bunfig.toml", "rb") as fh:
     cfg = tomllib.load(fh)
 for pat in cfg.get("test", {}).get("coveragePathIgnorePatterns", []):
-    # Match only whole-directory suppression: pattern ends in `/lib/<path>/**`.
-    # Captures the FULL nested lib path (e.g. `lib/core/domain`), so it matches the
-    # gated paths, which are also full nested dirs (e.g. `lib/core/docs/decoder`).
-    # Single-file globs (ending in a `*.ts`/`*.tsx` filename) are intentionally skipped.
-    m = re.search(r'(lib/[^*]+?)/\*\*$', pat)
+    # Capture lib itself or a nested directory, starting at a path boundary.
+    m = re.search(r'(?:^|/)(lib(?:/[^/*]+)*)/\*\*$', pat)
     if m:
         print(m.group(1))
 PY
@@ -78,11 +75,11 @@ if [ -n "$ignored_dirs" ]; then
   mapfile -t ignored <<< "$ignored_dirs"
 fi
 
-# Disjointness check: no gated dir may also appear in the ignore list.
+# Ignoring a gated directory or any of its ancestors suppresses the whole tier.
 status=0
 for g in "${gated[@]}"; do
   for i in "${ignored[@]}"; do
-    if [ "$g" = "$i" ]; then
+    if [[ "$g" == "$i" || "$g" == "$i/"* ]]; then
       echo "FAIL: '$g' is gated by test:coverage AND ignored by coveragePathIgnorePatterns." >&2
       echo "       A gated dir that is also ignored makes the coverage gate VACUOUS" >&2
       echo "       (its files load but are suppressed from the per-file floor)." >&2
