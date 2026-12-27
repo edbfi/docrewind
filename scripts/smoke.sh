@@ -30,6 +30,23 @@ bash scripts/verify-manifest.sh
 step "lint:firefox (addons-linter)"
 bun run --bun lint:firefox
 
+step "Verify Firefox HTML lint warnings"
+# A clean build alone cannot prove that Cheerio still finds scripts after parser upgrades.
+(
+  fixture="$(mktemp -d)"
+  trap 'rm -rf "$fixture"' EXIT
+  jq '{manifest_version, name, version, browser_specific_settings}' \
+    .output/firefox-mv3/manifest.json > "$fixture/manifest.json"
+  cat > "$fixture/probe.html" <<'HTML'
+<script>void 0</script>
+<script src="https://example.org/remote.js"></script>
+<script src="local.js"></script>
+HTML
+  echo 'void 0' > "$fixture/local.js"
+  bunx --bun --no-install addons-linter --output json "$fixture" |
+    jq -e '([.warnings[] | select(.file == "probe.html") | .code] | sort) == ["INLINE_SCRIPT", "REMOTE_SCRIPT"]'
+)
+
 step "Playwright extension smoke (e2e/)"
 bun run --bun test:e2e
 
