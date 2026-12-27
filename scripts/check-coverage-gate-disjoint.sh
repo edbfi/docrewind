@@ -37,17 +37,17 @@ cd "$repo_root"
 # Gated paths: the positional path args of the `test:coverage` script, dropping the
 # `bun test --coverage` prefix flags. Normalized to bare dir names (strip ./ and
 # trailing /) for matching against the ignore globs.
-mapfile -t gated < <(
+# Capture each parser's status before mapfile, which would mask process-substitution failures.
+if ! gated_dirs=$(
   jq -r '.scripts["test:coverage"]' package.json \
     | tr ' ' '\n' \
     | grep -E '^\./lib/' \
     | sed -E 's#^\./##; s#/$##'
-)
-
-if [ "${#gated[@]}" -eq 0 ]; then
+); then
   echo "FAIL: could not parse any ./lib/* gated paths from package.json test:coverage." >&2
   exit 1
 fi
+mapfile -t gated <<< "$gated_dirs"
 
 # Ignore-list dirs: ONLY the whole-directory suppression globs `**/lib/<dir>/**`
 # from bunfig.toml's coveragePathIgnorePatterns, normalized to the bare `lib/<dir>`
@@ -58,8 +58,8 @@ fi
 # cannot meet the per-file floor while the rest of the tier stays gated, so it must
 # NOT trip the disjointness check. Only suppressing the WHOLE directory makes the
 # gate vacuous, and only that shape (`.../lib/<dir>/**`) is captured here.
-mapfile -t ignored < <(
-  python3 - <<'PY'
+ignored_dirs=$(
+  UV_MANAGED_PYTHON=1 uv run --no-project --python 3.15 python - <<'PY'
 import re, tomllib
 with open("bunfig.toml", "rb") as fh:
     cfg = tomllib.load(fh)
@@ -73,6 +73,10 @@ for pat in cfg.get("test", {}).get("coveragePathIgnorePatterns", []):
         print(m.group(1))
 PY
 )
+ignored=()
+if [ -n "$ignored_dirs" ]; then
+  mapfile -t ignored <<< "$ignored_dirs"
+fi
 
 # Disjointness check: no gated dir may also appear in the ignore list.
 status=0

@@ -40,6 +40,13 @@ Load the unpacked build:
 - **Firefox:** open `about:debugging#/runtime/this-firefox`, click **Load
   Temporary Add-on…**, and select the `manifest.json` inside `.output/firefox-mv3`.
 
+### Local Git hooks
+
+Before running `bun run --bun hooks:install`, install [prek](https://prek.j178.dev/),
+[uv](https://docs.astral.sh/uv/), and jq. The coverage guard runs on every
+commit and uses uv to fetch managed Python 3.15 on first use. To prepare it
+before working offline, run `uv python install 3.15`.
+
 ### Extension icon
 
 The brand icon lives at `public/icon/docrewind.svg`. The sized PNGs WXT wires into

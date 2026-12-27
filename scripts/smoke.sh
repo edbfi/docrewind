@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# smoke.sh — packaging and extension smoke, run by CI's `smoke` job (`bun run smoke`).
+# smoke.sh — packaging and extension smoke, run by CI's `ci-ok` job (`bun run --bun smoke`).
 #
 # 1. Builds and zips both browsers (`wxt zip` builds before packaging).
 # 2. Audits the shipped manifests (scripts/verify-manifest.sh).
