@@ -139,11 +139,10 @@ describe("replay UI components", () => {
     expect(atEnd).toContain("9px");
     expect(atEnd).toContain("100%");
 
-    // Any interior revision rides the shared inset axis (a `calc`), so scrubbing
-    // onto a marker lands the nib exactly on it.
-    const interior = thumbLeft(5, 10);
-    expect(interior).toContain("calc(28px");
-    expect(interior).not.toBe("9px");
+    // jsdom simplifies calc(). At the midpoint the two 28px insets cancel,
+    // so check both quarter points where half the inset remains visible.
+    expect(thumbLeft(1, 4)).toBe("calc(25% + 14px)");
+    expect(thumbLeft(3, 4)).toBe("calc(75% - 14px)");
   });
 
   it("scrubs the timeline with the keyboard (Arrow / Home / End)", async () => {
