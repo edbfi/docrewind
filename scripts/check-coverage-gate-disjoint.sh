@@ -44,6 +44,8 @@ mapfile -t gated <<< "$gated_dirs"
 # Extract `lib` or a directory beneath it from whole-directory ignore rules.
 # Requiring a trailing `/**` keeps single-file exemptions out of the comparison.
 ignored_dirs=$(
+  # Inherited uv preferences can conflict with managed Python, and active environments take priority.
+  unset UV_PYTHON_PREFERENCE UV_NO_MANAGED_PYTHON VIRTUAL_ENV CONDA_PREFIX
   UV_MANAGED_PYTHON=1 uv run --isolated --no-project --python 3.15 python -I - <<'PY'
 import re, tomllib
 with open("bunfig.toml", "rb") as fh:
