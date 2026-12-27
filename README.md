@@ -42,10 +42,10 @@ Load the unpacked build:
 
 ### Local Git hooks
 
-Before running `bun run --bun hooks:install`, install [prek](https://prek.j178.dev/),
-[uv](https://docs.astral.sh/uv/), and jq. The coverage guard runs on every
-commit and uses uv to fetch managed Python 3.15 on first use. To prepare it
-before working offline, run `uv python install 3.15`.
+Before running `bun run --bun hooks:install`, make sure [prek](https://prek.j178.dev/)
+0.5.0 or later, [uv](https://docs.astral.sh/uv/), and jq are on your PATH.
+The coverage guard and privileged workflow check use uv-managed Python 3.15.
+To install it before working offline, run `uv python install 3.15`.
 
 ### Extension icon
 
