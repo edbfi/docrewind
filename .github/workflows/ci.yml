@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Add PR checks as steps in ci-ok. If checks split into jobs, restore the ci-ok aggregate.
+# Add PR checks as steps in ci-ok. If they split into jobs, give ci-ok `if: always()`,
+# list every PR job in `needs:` and fail unless each required job succeeded.
 # A paths filter can leave required checks pending.
 name: CI
 on:
